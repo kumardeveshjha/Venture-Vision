@@ -9,7 +9,7 @@ import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea 
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { AppShell, SectionHeading } from "@/components/venture-vision/app-shell";
 import { RiskBadge, RiskGauge, Sparkline, riskColorClass } from "@/components/venture-vision/risk-ui";
-import { getCompany } from "@/lib/venture-vision-data";
+import { useCompany } from "@/lib/useVentureData";
 
 export const Route = createFileRoute("/company/$id")({
   head: ({ params }) => ({ meta: [{ title: `${params.id} risk profile — Venture Vision` }, { name: "description", content: "Investigate portfolio risk signals, history, and AI-grounded analysis." }, { property: "og:title", content: `${params.id} risk profile — Venture Vision` }, { property: "og:description", content: "Investigate portfolio risk signals, history, and AI-grounded analysis." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -18,8 +18,28 @@ export const Route = createFileRoute("/company/$id")({
 
 function CompanyRoute() {
   const { id } = Route.useParams();
-  const company = getCompany(id);
-  return <AppShell>{company ? <CompanyDetail company={company} /> : <div className="py-20 text-center"><h1 className="text-xl font-semibold">Company not found</h1><Button asChild variant="link"><Link to="/">Return to portfolio</Link></Button></div>}</AppShell>;
+  const { company, loading } = useCompany(Number(id));
+
+  return (
+    <AppShell>
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-sm text-muted-foreground">
+            Loading company...
+          </p>
+        </div>
+      ) : company ? (
+        <CompanyDetail company={company} />
+      ) : (
+        <div className="py-20 text-center">
+          <h1 className="text-xl font-semibold">Company not found</h1>
+          <Button asChild variant="link">
+            <Link to="/">Return to portfolio</Link>
+          </Button>
+        </div>
+      )}
+    </AppShell>
+  );
 }
 
 function CompanyDetail({ company }: { company: NonNullable<ReturnType<typeof getCompany>> }) {

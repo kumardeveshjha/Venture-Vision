@@ -25,7 +25,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const isLoginCall = error.config?.url?.includes('/auth/login')
+    if (error.response?.status === 401 && !isLoginCall) {
       localStorage.removeItem('vv_token')
       localStorage.removeItem('vv_user')
       window.location.href = '/login'
@@ -38,6 +39,18 @@ export default api
 
 // ── Auth ──────────────────────────────────────────────
 export const authAPI = {
+  
+  register: async (data: {
+    full_name: string
+    email: string
+    password: string
+    role: string
+    firm_name: string
+  }) => {
+    const res = await api.post('/auth/register', data)
+    return res.data
+  },
+
   login: async (email: string, password: string) => {
     const res = await api.post('/auth/login', { email, password })
     localStorage.setItem('vv_token', res.data.access_token)

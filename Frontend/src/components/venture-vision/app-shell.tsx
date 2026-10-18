@@ -19,7 +19,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { user, ready, isAuthenticated, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-
+  const initials = (user?.fullName ?? "").split(" ").filter(Boolean).map((n: string) => n[0]).slice(0, 2).join("").toUpperCase() || "?";
+  const firmName = user?.firm_name || "Venture Vision";
   if (!ready) return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Loading Venture Vision…</div>;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
@@ -48,19 +49,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p className="mt-2 text-[11px] leading-4 text-sidebar-foreground/45">Signals last refreshed 8 minutes ago.</p>
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild><Button variant="ghost" className="mt-4 h-auto w-full justify-start gap-3 border-t border-sidebar-border px-2 pt-4 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"><Avatar className="h-8 w-8 bg-sidebar-primary/20"><AvatarFallback className="bg-sidebar-primary/20 text-xs text-sidebar-primary-foreground">{user.fullName.split(" ").map((name) => name[0]).join("").slice(0, 2)}</AvatarFallback></Avatar><div className="min-w-0 flex-1 text-left"><p className="truncate text-xs font-medium">{user.fullName}</p><p className="truncate text-[10px] text-sidebar-foreground/40">{user.role} · Northstar Ventures</p></div><ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/35" /></Button></DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-52"><DropdownMenuItem><UserRound />View Profile</DropdownMenuItem><DropdownMenuItem asChild><Link to="/settings"><Settings />Workspace Settings</Link></DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem className="text-risk-high focus:text-risk-high" onSelect={() => { signOut(); navigate({ to: "/login", replace: true }); }}><LogOut />Sign out</DropdownMenuItem></DropdownMenuContent>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="mt-4 h-auto w-full justify-start gap-3 border-t border-sidebar-border px-2 pt-4 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground">
+              <Avatar className="h-8 w-8 bg-sidebar-primary/20"><AvatarFallback className="bg-sidebar-primary/20 text-xs text-sidebar-primary-foreground">{initials}</AvatarFallback></Avatar>
+              <div className="min-w-0 flex-1 text-left"><p className="truncate text-xs font-medium">{user?.fullName}</p><p className="truncate text-[10px] text-sidebar-foreground/40">{user?.role} · {firmName}</p></div>
+              <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/35" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-52">
+            <DropdownMenuItem><UserRound />View Profile</DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/settings"><Settings />Workspace Settings</Link></DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="text-risk-high focus:text-risk-high" onSelect={() => { signOut(); navigate({ to: "/login", replace: true }); }}><LogOut />Sign out</DropdownMenuItem>
+          </DropdownMenuContent>
         </DropdownMenu>
       </aside>
       {mobileOpen && <button aria-label="Close navigation overlay" className="fixed inset-0 z-30 bg-foreground/20 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      <main className="min-h-screen min-w-0 lg:ml-[248px]">
-        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-border/70 bg-background/95 px-5 backdrop-blur lg:px-9">
-          <div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu /></Button><div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="font-medium text-foreground">Northstar Ventures</span><span className="text-border">/</span><span>Investment workspace</span></div><span className="text-sm font-semibold sm:hidden">Venture Vision</span></div>
-          <div className="flex items-center gap-4"><Button variant="ghost" size="icon" className="relative text-muted-foreground" aria-label="View notifications"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-risk-high ring-2 ring-background" /></Button><div className="hidden h-5 w-px bg-border sm:block" /><Avatar className="h-8 w-8 bg-primary/10"><AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">AM</AvatarFallback></Avatar></div>
-        </header>
-        <div className="px-5 py-7 lg:px-9 lg:py-8">{children}</div>
-      </main>
+    <main className="min-h-screen min-w-0 lg:ml-[248px]">
+      <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-border/70 bg-background/95 px-5 backdrop-blur lg:px-9">
+       <div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu /></Button><div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="font-medium text-foreground">{firmName}</span><span className="text-border">/</span><span>Investment workspace</span></div><span className="text-sm font-semibold sm:hidden">Venture Vision</span></div>
+       <div className="flex items-center gap-4"><Button variant="ghost" size="icon" className="relative text-muted-foreground" aria-label="View notifications"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-risk-high ring-2 ring-background" /></Button><div className="hidden h-5 w-px bg-border sm:block" />
+       <Avatar className="h-8 w-8 bg-primary/10">
+        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{initials}</AvatarFallback>
+       </Avatar>
+        </div>
+      </header>
+   <div className="px-5 py-7 lg:px-9 lg:py-8">{children}</div>
+  </main>
     </div>
   );
 }

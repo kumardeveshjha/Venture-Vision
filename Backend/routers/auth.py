@@ -19,7 +19,7 @@ from core.security import (
 # All routes in this file will start with /auth
 # Example: /auth/login, /auth/register, /auth/me
 router = APIRouter(prefix="/auth", tags=["Authentication"])
-
+ALLOWED_ROLES = {"Managing Partner", "Partner", "Principal", "Associate", "Analyst"}
 # OAuth2 scheme — tells FastAPI where to find the token
 # Frontend sends token in Authorization: Bearer <token> header
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login/form")
@@ -109,6 +109,13 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
             detail="Password must be at least 8 characters long."
         )
     
+    # Check 4: Role must be one of the allowed positions
+    if user_data.role and user_data.role not in ALLOWED_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Role must be one of: {', '.join(sorted(ALLOWED_ROLES))}."
+        )
+    
     # Extract domain from email for storage
     email_domain = user_data.email.split("@")[-1]
     
@@ -118,7 +125,7 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
         email=user_data.email.lower(),
         hashed_password=hash_password(user_data.password),
         role=user_data.role or "Analyst",
-        firm_name=user_data.firm_name or "Northstar Ventures",
+        firm_name=user_data.firm_name or email_domain,
         firm_domain=email_domain,
     )
     

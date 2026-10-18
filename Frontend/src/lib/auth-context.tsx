@@ -71,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           firm_name: data.user.firm_name,
           is_admin: data.user.is_admin,
         })
+        
         setIsAuthenticated(true)
       },
 
